@@ -17,7 +17,7 @@ jobs:
 
   kani:
     name: Kani
-    uses: FerrLabs/.github/.github/workflows/reusable-kani.yml@ff08e6840456d0564b66a1b2e7a9e686111b84db # main
+    uses: FerrLabs/.github/.github/workflows/reusable-kani.yml@e8c13e73fe8ac6c55f5361ef3f60cdd6f07391fa # main
     permissions:
       contents: read
 
@@ -26,7 +26,7 @@ jobs:
       contents: read
       pull-requests: write
     name: CI
-    uses: FerrLabs/.github/.github/workflows/reusable-ci-rust.yml@ff08e6840456d0564b66a1b2e7a9e686111b84db # main
+    uses: FerrLabs/.github/.github/workflows/reusable-ci-rust.yml@e8c13e73fe8ac6c55f5361ef3f60cdd6f07391fa # main
     with:
       enable-sonar: true
       cargo-flags: --workspace --all-features
