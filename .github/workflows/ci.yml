@@ -37,3 +37,12 @@ jobs:
       enable-typos: false
       enable-coverage: true
     secrets: inherit
+
+  all-passed:
+    name: All passed
+    if: always()
+    needs: [ci, ferrflow-order, kani]
+    permissions: {}
+    uses: FerrLabs/.github/.github/workflows/reusable-all-passed.yml@8d4ca87ab13ec04ca3b77a806fcf619803dd94c2 # main
+    with:
+      needs: ${{ toJSON(needs) }}
