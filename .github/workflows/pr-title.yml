@@ -10,4 +10,4 @@ permissions:
 jobs:
   title:
     name: PR title
-    uses: FerrLabs/.github/.github/workflows/reusable-pr-title.yml@e8c13e73fe8ac6c55f5361ef3f60cdd6f07391fa # main
+    uses: FerrLabs/.github/.github/workflows/reusable-pr-title.yml@aeb569252e5613a59d8eea4ce679a725c9eca36f # main
