@@ -26,8 +26,9 @@ jobs:
       contents: read
       pull-requests: write
     name: CI
-    uses: FerrLabs/.github/.github/workflows/reusable-ci-rust.yml@aeb569252e5613a59d8eea4ce679a725c9eca36f # main
+    uses: FerrLabs/.github/.github/workflows/reusable-ci-rust.yml@9b4901ded7cdeed5fb4da1d7c05c61b6b8be7eda # main
     with:
+      deny-fail-on-unused-ignores: true
       enable-sonar: true
       cargo-flags: --workspace --all-features
       coverage-flags: --all-features
