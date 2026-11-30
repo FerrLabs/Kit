@@ -17,7 +17,7 @@ jobs:
 
   kani:
     name: Kani
-    uses: FerrLabs/.github/.github/workflows/reusable-kani.yml@aeb569252e5613a59d8eea4ce679a725c9eca36f # main
+    uses: FerrLabs/.github/.github/workflows/reusable-kani.yml@9b4901ded7cdeed5fb4da1d7c05c61b6b8be7eda # main
     permissions:
       contents: read
 
@@ -44,6 +44,6 @@ jobs:
     if: always()
     needs: [ci, ferrflow-order, kani]
     permissions: {}
-    uses: FerrLabs/.github/.github/workflows/reusable-all-passed.yml@8d4ca87ab13ec04ca3b77a806fcf619803dd94c2 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-all-passed.yml@9b4901ded7cdeed5fb4da1d7c05c61b6b8be7eda # main
     with:
       needs: ${{ toJSON(needs) }}
