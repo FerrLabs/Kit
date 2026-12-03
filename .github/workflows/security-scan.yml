@@ -1,9 +1,6 @@
 name: Security scan
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   schedule:
     - cron: '0 6 * * *'
   workflow_dispatch:
@@ -15,5 +12,5 @@ permissions:
 jobs:
   scan:
     name: Secrets + CVE
-    uses: FerrLabs/.github/.github/workflows/reusable-security-scan.yml@9b4901ded7cdeed5fb4da1d7c05c61b6b8be7eda # main
+    uses: FerrLabs/.github/.github/workflows/reusable-security-scan.yml@07161dd70bbe4e29afcb52015c65154751e133be # main
     secrets: inherit
