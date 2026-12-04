@@ -28,7 +28,7 @@ jobs:
   smoke:
     name: Smoke
     if: github.event_name == 'pull_request'
-    uses: FerrLabs/.github/.github/workflows/reusable-fuzz-rust.yml@9b4901ded7cdeed5fb4da1d7c05c61b6b8be7eda # main
+    uses: FerrLabs/.github/.github/workflows/reusable-fuzz-rust.yml@07161dd70bbe4e29afcb52015c65154751e133be # main
     with:
       max-total-time: 45
       timeout-minutes: 20
@@ -36,7 +36,7 @@ jobs:
   fuzz:
     name: Fuzz
     if: github.event_name != 'pull_request'
-    uses: FerrLabs/.github/.github/workflows/reusable-fuzz-rust.yml@9b4901ded7cdeed5fb4da1d7c05c61b6b8be7eda # main
+    uses: FerrLabs/.github/.github/workflows/reusable-fuzz-rust.yml@07161dd70bbe4e29afcb52015c65154751e133be # main
     with:
       max-total-time: 180
       timeout-minutes: 45
