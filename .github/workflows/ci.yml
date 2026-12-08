@@ -17,7 +17,7 @@ jobs:
 
   kani:
     name: Kani
-    uses: FerrLabs/.github/.github/workflows/reusable-kani.yml@e19d361f8128b509aecc9a318d36772e3e8242a7 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-kani.yml@949fd6f33b1e34ca9626d4f5a51b4bc93399cd68 # main
     permissions:
       contents: read
 
@@ -26,7 +26,7 @@ jobs:
       contents: read
       pull-requests: write
     name: CI
-    uses: FerrLabs/.github/.github/workflows/reusable-ci-rust.yml@e19d361f8128b509aecc9a318d36772e3e8242a7 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-ci-rust.yml@949fd6f33b1e34ca9626d4f5a51b4bc93399cd68 # main
     with:
       deny-fail-on-unused-ignores: true
       enable-sonar: true
@@ -44,14 +44,14 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       pull-requests: read
-    uses: FerrLabs/.github/.github/workflows/reusable-pr-title.yml@e19d361f8128b509aecc9a318d36772e3e8242a7 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-pr-title.yml@949fd6f33b1e34ca9626d4f5a51b4bc93399cd68 # main
 
   security:
     name: Security scan
     permissions:
       contents: read
       security-events: write
-    uses: FerrLabs/.github/.github/workflows/reusable-security-scan.yml@e19d361f8128b509aecc9a318d36772e3e8242a7 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-security-scan.yml@949fd6f33b1e34ca9626d4f5a51b4bc93399cd68 # main
     secrets: inherit
 
   all-passed:
@@ -59,7 +59,7 @@ jobs:
     if: always()
     needs: [ci, ferrflow-order, kani, title, security]
     permissions: {}
-    uses: FerrLabs/.github/.github/workflows/reusable-all-passed.yml@e19d361f8128b509aecc9a318d36772e3e8242a7 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-all-passed.yml@949fd6f33b1e34ca9626d4f5a51b4bc93399cd68 # main
     with:
       needs: ${{ toJSON(needs) }}
       must-run: ${{ github.event_name == 'pull_request' && 'title' || '' }}
