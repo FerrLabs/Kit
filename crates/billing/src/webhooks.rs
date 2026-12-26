@@ -91,7 +91,6 @@ fn expected_signature(secret: &[u8], timestamp: i64, body: &[u8]) -> Vec<u8> {
 /// On success the verified signing timestamp is returned.
 ///
 /// # Errors
-/// - [`SignatureError::EmptySecret`] — `secret` is empty.
 /// - [`SignatureError::MalformedHeader`] — the header could not be parsed.
 /// - [`SignatureError::TimestampOutOfTolerance`] — replay-window violation.
 /// - [`SignatureError::NoMatch`] — no `v1` signature matched.
