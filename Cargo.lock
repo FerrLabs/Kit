@@ -1560,7 +1560,7 @@ dependencies = [
 
 [[package]]
 name = "ferrlabs-billing"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "anyhow",
  "async-stripe",
@@ -1833,7 +1833,7 @@ dependencies = [
 
 [[package]]
 name = "ferrlabs-webhooks"
-version = "2.1.0"
+version = "3.0.0"
 dependencies = [
  "hex",
  "hmac",

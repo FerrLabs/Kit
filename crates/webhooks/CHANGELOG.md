@@ -4,6 +4,12 @@ All notable changes to `ferrlabs-webhooks` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.0.0] - 2026-12-26
+
+### Breaking Changes
+
+- fix(webhooks)!: reject empty hmac secrets and bound the delivery store (#449)
+
 ## [2.1.0] - 2026-10-05
 
 ### Features
