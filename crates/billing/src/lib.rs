@@ -30,3 +30,6 @@ pub use client::{BillingClient, PlanPrice};
 pub use error::{BillingError, SignatureError};
 pub use events::{SubscriptionChange, WebhookEvent, parse_event};
 pub use webhooks::{DEFAULT_TOLERANCE_SECS, verify_optional_signature, verify_signature};
+
+#[cfg(kani)]
+mod verification;
