@@ -18,7 +18,6 @@ type HmacSha256 = Hmac<Sha256>;
 /// Why a signature failed verification.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SignatureError {
-    /// The shared secret was empty, which would make the signature forgeable.
     EmptySecret,
     /// The header was not in a recognised format.
     MalformedHeader,
@@ -187,9 +186,7 @@ impl Entries {
     }
 }
 
-/// In-memory [`DeliveryStore`] bounded by a TTL and a maximum number of
-/// entries. Expired entries are purged on `record`, and when the capacity is
-/// reached the oldest entry is evicted. Suitable for tests and single-process
+/// In-memory [`DeliveryStore`]. Suitable for tests and single-process
 /// deployments; swap for a shared store across replicas.
 pub struct InMemoryDeliveryStore {
     ttl: Duration,
