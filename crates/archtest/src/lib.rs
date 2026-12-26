@@ -60,7 +60,7 @@ impl ArchTest {
         let code = code::production_code(analysis)?;
         let violations = rules::evaluate(&code, &self.rules)?;
         if update {
-            baseline::write(&self.manifest_dir, &violations)?;
+            baseline::write(&self.manifest_dir, &violations, &self.rules)?;
             return Ok(Report::default());
         }
         let accepted = baseline::read(&self.manifest_dir)?;

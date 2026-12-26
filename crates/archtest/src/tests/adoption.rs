@@ -113,6 +113,26 @@ fn update_writes_a_sorted_baseline_that_passes() {
 }
 
 #[test]
+fn update_keeps_entries_of_disabled_rules() {
+    let fixture = fixture();
+    fixture.write(
+        BASELINE,
+        "config-owns-env src/gone.rs -> std::env::var\n\
+         routes-are-the-edge src/kept.rs -> src/routes.rs\n",
+    );
+    fixture
+        .arch()
+        .without(Rule::RoutesAreTheEdge)
+        .check_with(update(false))
+        .expect("update");
+    assert_eq!(
+        fixture.read(BASELINE),
+        "config-owns-env src/a.rs -> std::env::var\n\
+         routes-are-the-edge src/kept.rs -> src/routes.rs\n"
+    );
+}
+
+#[test]
 fn update_is_refused_under_ci() {
     let fixture = fixture();
     assert!(matches!(

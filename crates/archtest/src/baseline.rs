@@ -42,11 +42,17 @@ fn parse(line: &str) -> Option<BaselineEntry> {
     })
 }
 
-pub(crate) fn write(manifest_dir: &Path, violations: &[Violation]) -> Result<(), ArchTestError> {
+pub(crate) fn write(
+    manifest_dir: &Path,
+    violations: &[Violation],
+    enabled: &BTreeSet<Rule>,
+) -> Result<(), ArchTestError> {
     let path = file(manifest_dir);
-    let lines: BTreeSet<String> = violations
-        .iter()
-        .map(|violation| format!("{}\n", violation.entry()))
+    let lines: BTreeSet<String> = read(manifest_dir)?
+        .into_iter()
+        .filter(|entry| !enabled.contains(&entry.rule))
+        .chain(violations.iter().map(Violation::entry))
+        .map(|entry| format!("{entry}\n"))
         .collect();
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(ArchTestError::io(parent))?;

@@ -51,9 +51,9 @@ no-mutual-modules introspect -> introspect_cache
 ```
 
 Generate it with `ARCHTEST_UPDATE=1 cargo test --test architecture`. The update is refused when `CI`
-is set. A violation missing from the file fails, and so does an entry that no longer matches, so the
-list only shrinks. Entries carry no line number: a second occurrence of an accepted
-`source -> subject` pair passes.
+is set, and keeps the entries of rules disabled with `.without`. A violation missing from the file
+fails, and so does an entry that no longer matches, so the list only shrinks. Entries carry no line
+number: a second occurrence of an accepted `source -> subject` pair passes.
 
 ## Limitations
 
