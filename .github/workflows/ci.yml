@@ -20,6 +20,8 @@ jobs:
     uses: FerrLabs/.github/.github/workflows/reusable-kani.yml@949fd6f33b1e34ca9626d4f5a51b4bc93399cd68 # main
     permissions:
       contents: read
+    with:
+      args: '-p ferrlabs-webhooks -p ferrlabs-billing'
 
   ci:
     permissions:
