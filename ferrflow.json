@@ -528,6 +528,23 @@
           "noVerify": true
         }
       ]
+    },
+    {
+      "name": "ferrlabs-archtest",
+      "path": "crates/archtest",
+      "changelog": "crates/archtest/CHANGELOG.md",
+      "versionedFiles": [
+        {
+          "path": "crates/archtest/Cargo.toml",
+          "format": "toml"
+        }
+      ],
+      "publishers": [
+        {
+          "kind": "cargo",
+          "noVerify": true
+        }
+      ]
     }
   ]
 }

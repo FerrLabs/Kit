@@ -16,7 +16,7 @@ Written once here, consumed everywhere, never copy-pasted between products.
 
 ## Crates
 
-23 crates, all real code in production use. Versions are independent, each published to
+24 crates, all real code in production use. Versions are independent, each published to
 crates.io.
 
 ### Platform
@@ -61,6 +61,7 @@ crates.io.
 | [`billing`](crates/billing) | Stripe customers, subscriptions, webhooks |
 | [`telemetry`](crates/telemetry) | Tracing and OTLP setup, Prometheus metrics, product analytics event registry |
 | [`testkit`](crates/testkit) | Ephemeral Postgres for integration tests, via testcontainers |
+| [`archtest`](crates/archtest) | Ready-made architecture tests for product APIs, with a ratcheting baseline |
 
 ## Consumption
 
