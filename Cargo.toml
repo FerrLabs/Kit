@@ -1,30 +1,6 @@
 [workspace]
 resolver = "2"
-members = [
-    "crates/api-version",
-    "crates/audit",
-    "crates/auth",
-    "crates/billing",
-    "crates/cache",
-    "crates/crypto",
-    "crates/db",
-    "crates/errors",
-    "crates/github",
-    "crates/http",
-    "crates/id",
-    "crates/license",
-    "crates/mail",
-    "crates/middleware",
-    "crates/oauth",
-    "crates/permissions",
-    "crates/queue",
-    "crates/ratelimit",
-    "crates/telemetry",
-    "crates/testkit",
-    "crates/types",
-    "crates/vault",
-    "crates/webhooks",
-]
+members = ["crates/*"]
 
 [workspace.package]
 edition = "2024"
