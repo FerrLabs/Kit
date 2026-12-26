@@ -254,6 +254,9 @@ impl DeliveryStore for InMemoryDeliveryStore {
     }
 }
 
+#[cfg(kani)]
+mod verification;
+
 #[cfg(test)]
 mod tests {
     use super::*;
