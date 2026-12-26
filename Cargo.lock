@@ -1835,7 +1835,6 @@ dependencies = [
 name = "ferrlabs-webhooks"
 version = "2.1.0"
 dependencies = [
- "dashmap",
  "hex",
  "hmac",
  "sha2 0.11.3",

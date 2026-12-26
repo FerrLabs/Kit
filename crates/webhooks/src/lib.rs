@@ -5,10 +5,12 @@
 //! (HMAC-SHA256, constant-time comparison) and ensuring a redelivered event is
 //! processed at most once ([`DeliveryStore`]).
 
-use dashmap::DashSet;
 use hmac::digest::KeyInit;
 use hmac::{Hmac, Mac};
 use sha2::Sha256;
+use std::collections::{HashMap, VecDeque};
+use std::sync::{Mutex, PoisonError};
+use std::time::{Duration, Instant};
 use subtle::ConstantTimeEq;
 
 type HmacSha256 = Hmac<Sha256>;
@@ -16,6 +18,8 @@ type HmacSha256 = Hmac<Sha256>;
 /// Why a signature failed verification.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SignatureError {
+    /// The shared secret was empty, which would make the signature forgeable.
+    EmptySecret,
     /// The header was not in a recognised format.
     MalformedHeader,
     /// The signature did not match the computed HMAC.
@@ -25,6 +29,7 @@ pub enum SignatureError {
 impl std::fmt::Display for SignatureError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::EmptySecret => f.write_str("empty signing secret"),
             Self::MalformedHeader => f.write_str("malformed signature header"),
             Self::Mismatch => f.write_str("signature mismatch"),
         }
@@ -39,6 +44,14 @@ fn compute(secret: &[u8], body: &[u8]) -> [u8; 32] {
     mac.finalize().into_bytes().into()
 }
 
+fn reject_empty_secret(secret: &[u8]) -> Result<(), SignatureError> {
+    if secret.is_empty() {
+        Err(SignatureError::EmptySecret)
+    } else {
+        Ok(())
+    }
+}
+
 fn ct_eq(a: &[u8], b: &[u8]) -> bool {
     if a.len() != b.len() {
         return false;
@@ -50,6 +63,7 @@ fn ct_eq(a: &[u8], b: &[u8]) -> bool {
 ///
 /// The comparison is constant-time to avoid leaking the secret via timing.
 pub fn verify_hex(secret: &[u8], body: &[u8], signature_hex: &str) -> Result<(), SignatureError> {
+    reject_empty_secret(secret)?;
     let provided =
         hex::decode(signature_hex.trim()).map_err(|_| SignatureError::MalformedHeader)?;
     let expected = compute(secret, body);
@@ -62,6 +76,7 @@ pub fn verify_hex(secret: &[u8], body: &[u8], signature_hex: &str) -> Result<(),
 
 /// Verify a GitHub-style `sha256=<hex>` signature header against `body`.
 pub fn verify_github(secret: &[u8], body: &[u8], header: &str) -> Result<(), SignatureError> {
+    reject_empty_secret(secret)?;
     let hex_part = header
         .trim()
         .strip_prefix("sha256=")
@@ -114,6 +129,7 @@ pub fn verify_timestamped(
     now: i64,
     max_skew_secs: i64,
 ) -> Result<Vec<u8>, TimestampedError> {
+    reject_empty_secret(secret).map_err(TimestampedError::Signature)?;
     let timestamp: i64 = timestamp_header
         .trim()
         .parse()
@@ -142,11 +158,49 @@ pub trait DeliveryStore: Send + Sync {
     fn record(&self, delivery_id: &str) -> bool;
 }
 
-/// In-memory [`DeliveryStore`] backed by a [`DashSet`]. Suitable for tests and
-/// single-process deployments; swap for a shared store across replicas.
+const DEFAULT_TTL: Duration = Duration::from_secs(24 * 60 * 60);
+const DEFAULT_MAX_ENTRIES: usize = 100_000;
+
 #[derive(Default)]
+struct Entries {
+    recorded_at: HashMap<String, Instant>,
+    order: VecDeque<String>,
+}
+
+impl Entries {
+    fn pop_oldest(&mut self) -> Option<Instant> {
+        let id = self.order.pop_front()?;
+        self.recorded_at.remove(&id)
+    }
+
+    fn purge_expired(&mut self, now: Instant, ttl: Duration) {
+        while let Some(at) = self
+            .order
+            .front()
+            .and_then(|id| self.recorded_at.get(id).copied())
+        {
+            if now.saturating_duration_since(at) < ttl {
+                break;
+            }
+            self.pop_oldest();
+        }
+    }
+}
+
+/// In-memory [`DeliveryStore`] bounded by a TTL and a maximum number of
+/// entries. Expired entries are purged on `record`, and when the capacity is
+/// reached the oldest entry is evicted. Suitable for tests and single-process
+/// deployments; swap for a shared store across replicas.
 pub struct InMemoryDeliveryStore {
-    seen: DashSet<String>,
+    ttl: Duration,
+    max_entries: usize,
+    entries: Mutex<Entries>,
+}
+
+impl Default for InMemoryDeliveryStore {
+    fn default() -> Self {
+        Self::with_limits(DEFAULT_TTL, DEFAULT_MAX_ENTRIES)
+    }
 }
 
 impl InMemoryDeliveryStore {
@@ -154,15 +208,49 @@ impl InMemoryDeliveryStore {
     pub fn new() -> Self {
         Self::default()
     }
+
+    #[must_use]
+    pub fn with_limits(ttl: Duration, max_entries: usize) -> Self {
+        Self {
+            ttl,
+            max_entries: max_entries.max(1),
+            entries: Mutex::new(Entries::default()),
+        }
+    }
+
+    fn seen_at(&self, delivery_id: &str, now: Instant) -> bool {
+        self.lock()
+            .recorded_at
+            .get(delivery_id)
+            .is_some_and(|at| now.saturating_duration_since(*at) < self.ttl)
+    }
+
+    fn record_at(&self, delivery_id: &str, now: Instant) -> bool {
+        let mut entries = self.lock();
+        entries.purge_expired(now, self.ttl);
+        if entries.recorded_at.contains_key(delivery_id) {
+            return false;
+        }
+        if entries.recorded_at.len() >= self.max_entries {
+            entries.pop_oldest();
+        }
+        entries.recorded_at.insert(delivery_id.to_owned(), now);
+        entries.order.push_back(delivery_id.to_owned());
+        true
+    }
+
+    fn lock(&self) -> std::sync::MutexGuard<'_, Entries> {
+        self.entries.lock().unwrap_or_else(PoisonError::into_inner)
+    }
 }
 
 impl DeliveryStore for InMemoryDeliveryStore {
     fn seen(&self, delivery_id: &str) -> bool {
-        self.seen.contains(delivery_id)
+        self.seen_at(delivery_id, Instant::now())
     }
 
     fn record(&self, delivery_id: &str) -> bool {
-        self.seen.insert(delivery_id.to_owned())
+        self.record_at(delivery_id, Instant::now())
     }
 }
 
@@ -307,5 +395,125 @@ mod tests {
         assert!(store.record("d-1"));
         assert!(store.seen("d-1"));
         assert!(!store.record("d-1"));
+    }
+
+    #[test]
+    fn empty_secret_is_rejected_by_every_verifier() {
+        let forged = sign_github(b"", BODY);
+        let raw = forged.strip_prefix("sha256=").unwrap();
+        assert_eq!(verify_hex(b"", BODY, raw), Err(SignatureError::EmptySecret));
+        assert_eq!(
+            verify_github(b"", BODY, &forged),
+            Err(SignatureError::EmptySecret)
+        );
+        let timestamped = sign_timestamped(b"", CENTRAL_TS, BODY);
+        assert_eq!(
+            verify_timestamped(b"", BODY, "1760000000", &timestamped, CENTRAL_TS, 60),
+            Err(TimestampedError::Signature(SignatureError::EmptySecret))
+        );
+    }
+
+    #[test]
+    fn empty_secret_is_rejected_before_any_parsing() {
+        assert_eq!(
+            verify_hex(b"", BODY, "nothex"),
+            Err(SignatureError::EmptySecret)
+        );
+        assert_eq!(
+            verify_github(b"", BODY, "garbage"),
+            Err(SignatureError::EmptySecret)
+        );
+        assert_eq!(
+            verify_timestamped(b"", BODY, "yesterday", "garbage", CENTRAL_TS, 60),
+            Err(TimestampedError::Signature(SignatureError::EmptySecret))
+        );
+        assert_eq!(
+            verify_timestamped(b"", BODY, "1", "garbage", CENTRAL_TS, 60),
+            Err(TimestampedError::Signature(SignatureError::EmptySecret))
+        );
+    }
+
+    #[test]
+    fn non_empty_secret_still_verifies() {
+        let header = sign_github(b"k", BODY);
+        assert!(verify_github(b"k", BODY, &header).is_ok());
+    }
+
+    const TTL: Duration = Duration::from_secs(60);
+
+    #[test]
+    fn live_duplicate_is_refused_and_accepted_again_after_expiry() {
+        let store = InMemoryDeliveryStore::with_limits(TTL, 10);
+        let t0 = Instant::now();
+        assert!(store.record_at("d-1", t0));
+        let just_before_expiry = t0 + Duration::from_secs(59);
+        assert!(!store.record_at("d-1", just_before_expiry));
+        assert!(store.seen_at("d-1", just_before_expiry));
+        assert!(!store.seen_at("d-1", t0 + TTL));
+        assert!(store.record_at("d-1", t0 + TTL));
+    }
+
+    #[test]
+    fn expired_entries_are_purged_on_record() {
+        let store = InMemoryDeliveryStore::with_limits(TTL, 10);
+        let t0 = Instant::now();
+        for id in ["a", "b", "c"] {
+            assert!(store.record_at(id, t0));
+        }
+        assert!(store.record_at("d", t0 + TTL));
+        assert_eq!(store.lock().recorded_at.len(), 1);
+        assert_eq!(store.lock().order.len(), 1);
+    }
+
+    #[test]
+    fn oldest_entry_is_evicted_when_capacity_is_reached() {
+        let store = InMemoryDeliveryStore::with_limits(TTL, 2);
+        let t0 = Instant::now();
+        assert!(store.record_at("a", t0));
+        assert!(store.record_at("b", t0 + Duration::from_secs(1)));
+        assert!(store.record_at("c", t0 + Duration::from_secs(2)));
+        let now = t0 + Duration::from_secs(3);
+        assert!(!store.seen_at("a", now));
+        assert!(store.seen_at("b", now));
+        assert!(store.seen_at("c", now));
+        assert_eq!(store.lock().recorded_at.len(), 2);
+        assert!(store.record_at("a", now));
+        assert!(!store.seen_at("b", now));
+    }
+
+    #[test]
+    fn store_never_exceeds_its_capacity() {
+        let store = InMemoryDeliveryStore::with_limits(TTL, 3);
+        let t0 = Instant::now();
+        for i in 0..50 {
+            store.record_at(&format!("d-{i}"), t0);
+        }
+        let entries = store.lock();
+        assert_eq!(entries.recorded_at.len(), 3);
+        assert_eq!(entries.order.len(), 3);
+    }
+
+    #[test]
+    fn zero_capacity_is_clamped_to_one() {
+        let store = InMemoryDeliveryStore::with_limits(TTL, 0);
+        let t0 = Instant::now();
+        assert!(store.record_at("a", t0));
+        assert!(!store.record_at("a", t0));
+    }
+
+    #[test]
+    fn concurrent_record_of_the_same_id_succeeds_exactly_once() {
+        let store = InMemoryDeliveryStore::new();
+        let wins = std::thread::scope(|scope| {
+            let handles: Vec<_> = (0..16)
+                .map(|_| scope.spawn(|| store.record("same")))
+                .collect();
+            handles
+                .into_iter()
+                .map(|h| h.join().unwrap())
+                .filter(|won| *won)
+                .count()
+        });
+        assert_eq!(wins, 1);
     }
 }
