@@ -27,6 +27,9 @@ pub enum BillingError {
 /// so the verifier can be unit-tested against each failure mode precisely.
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum SignatureError {
+    #[error("webhook signing secret is empty")]
+    EmptySecret,
+
     #[error("Stripe-Signature header is absent")]
     MissingHeader,
 

@@ -30,6 +30,11 @@ fuzz_target!(|input: Input| {
         i64::from(input.skew),
     );
 
+    if input.secret.is_empty() {
+        assert!(verify_github(&input.secret, &input.body, &sign_github(&[], &input.body)).is_err());
+        return;
+    }
+
     let signature = sign_github(&input.secret, &input.body);
     assert!(verify_github(&input.secret, &input.body, &signature).is_ok());
 
