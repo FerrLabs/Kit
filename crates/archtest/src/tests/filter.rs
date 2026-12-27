@@ -52,7 +52,7 @@ fn any_test_configuration_stays_production() {
 }
 
 #[test]
-fn references_inside_macro_arguments_are_not_detected() {
+fn references_inside_macro_arguments_are_detected() {
     let fixture = Fixture::new(&[
         ("src/lib.rs", "mod a;"),
         (
@@ -60,5 +60,8 @@ fn references_inside_macro_arguments_are_not_detected() {
             "fn read() { println!(\"{:?}\", std::env::var(\"A\")); }",
         ),
     ]);
-    assert_eq!(fixture.found(Rule::ConfigOwnsEnv), Vec::<String>::new());
+    assert_eq!(
+        fixture.found(Rule::ConfigOwnsEnv),
+        ["src/a.rs -> std::env::var"]
+    );
 }
