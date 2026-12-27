@@ -12,7 +12,7 @@ keywords = ["architecture", "testing", "static-analysis", "lint"]
 categories = ["development-tools::testing"]
 
 [dependencies]
-archunit = "=0.0.9"
+archunit = "=1.0.0"
 proc-macro2 = { version = "1", features = ["span-locations"] }
 syn = { version = "3", features = ["full", "visit"] }
 thiserror = { workspace = true }
