@@ -57,7 +57,7 @@ number: a second occurrence of an accepted `source -> subject` pair passes.
 
 ## Limitations
 
-- References inside macro arguments are not seen: `println!("{:?}", std::env::var("A"))` passes.
+- References inside macro arguments are seen only when the arguments parse as Rust: `println!("{:?}", std::env::var("A"))` is reported, but the input of text macros such as `stringify!` or `quote!` is skipped.
 - Glob imports are not expanded: `use std::env::*;` followed by `var("A")` passes, and so does a
   name a child module picks up through `use super::*;`.
 - Re-exports are not followed: after `pub use reqwest::Client;`, `crate::http::Client::new()` passes.
