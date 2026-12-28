@@ -12,5 +12,5 @@ permissions:
 jobs:
   scan:
     name: Secrets + CVE
-    uses: FerrLabs/.github/.github/workflows/reusable-security-scan.yml@ae8ab2dd19836812055f00a4b5ddf317fcfba231 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-security-scan.yml@980ec377d9c8e859704bb6a6e3c7b43cac0b2287 # main
     secrets: inherit
