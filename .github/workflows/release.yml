@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   release:
-    uses: FerrLabs/.github/.github/workflows/reusable-ferrflow-release.yml@9938dc2618f61eab3eea69fa2b09ebe6af0bea1b # main
+    uses: FerrLabs/.github/.github/workflows/reusable-ferrflow-release.yml@ae8ab2dd19836812055f00a4b5ddf317fcfba231 # main
     with:
       dry-run: ${{ inputs.dry_run || false }}
       # ferrflow.json sets deferPublish: true, so publish runs as a separate,
