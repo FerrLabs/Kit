@@ -27,8 +27,8 @@ url = "2"
 percent-encoding = "2"
 
 # Test infra
-testcontainers = "0.27"
-testcontainers-modules = { version = "0.15", features = ["postgres"] }
+testcontainers = "0.29"
+testcontainers-modules = { version = "0.16", features = ["postgres"] }
 
 # Async
 tokio = { version = "1", features = ["full"] }
