@@ -1,7 +1,7 @@
 #![no_main]
 
 use arbitrary::Arbitrary;
-use ferrlabs_billing::verify_signature;
+use ferrlabs_billing::{SignatureError, verify_signature};
 use hmac::{Hmac, KeyInit, Mac};
 use libfuzzer_sys::fuzz_target;
 use sha2::Sha256;
@@ -30,12 +30,22 @@ fuzz_target!(|input: Input| {
     let now = i64::from(input.now);
     let tolerance = i64::from(input.tolerance);
 
-    let _ = verify_signature(&input.payload, &input.header, &input.secret, now, tolerance);
+    let random = verify_signature(&input.payload, &input.header, &input.secret, now, tolerance);
 
     let header = format!(
         "t={timestamp},v1={}",
         sign(&input.secret, timestamp, &input.payload)
     );
+
+    if input.secret.is_empty() {
+        assert_eq!(random, Err(SignatureError::EmptySecret));
+        assert_eq!(
+            verify_signature(&input.payload, &header, &input.secret, now, tolerance),
+            Err(SignatureError::EmptySecret)
+        );
+        return;
+    }
+
     let within = now.abs_diff(timestamp) <= tolerance.max(0).unsigned_abs();
     let result = verify_signature(&input.payload, &header, &input.secret, now, tolerance);
     assert_eq!(result.is_ok(), within);

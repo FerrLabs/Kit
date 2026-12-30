@@ -91,6 +91,7 @@ fn expected_signature(secret: &[u8], timestamp: i64, body: &[u8]) -> Vec<u8> {
 /// On success the verified signing timestamp is returned.
 ///
 /// # Errors
+/// - [`SignatureError::EmptySecret`] — `secret` is empty.
 /// - [`SignatureError::MalformedHeader`] — the header could not be parsed.
 /// - [`SignatureError::TimestampOutOfTolerance`] — replay-window violation.
 /// - [`SignatureError::NoMatch`] — no `v1` signature matched.
@@ -101,6 +102,9 @@ pub fn verify_signature(
     now: i64,
     tolerance_secs: i64,
 ) -> Result<i64, SignatureError> {
+    if secret.is_empty() {
+        return Err(SignatureError::EmptySecret);
+    }
     let parsed = parse_signature_header(signature_header)?;
 
     let tolerance = u64::try_from(tolerance_secs.max(0)).unwrap_or(u64::MAX);
@@ -136,6 +140,9 @@ pub fn verify_optional_signature(
     now: i64,
     tolerance_secs: i64,
 ) -> Result<i64, SignatureError> {
+    if secret.is_empty() {
+        return Err(SignatureError::EmptySecret);
+    }
     let header = signature_header.ok_or(SignatureError::MissingHeader)?;
     verify_signature(payload, header, secret, now, tolerance_secs)
 }
@@ -293,5 +300,32 @@ mod tests {
         let err =
             verify_optional_signature(b"payload", None, SECRET, 1_700_000_000, 300).unwrap_err();
         assert_eq!(err, SignatureError::MissingHeader);
+    }
+
+    #[test]
+    fn empty_secret_is_rejected_even_with_a_valid_empty_key_signature() {
+        let body = b"payload";
+        let now = 1_700_000_000;
+        let forged = sign(body, now, b"");
+        assert_eq!(
+            verify_signature(body, &forged, b"", now, DEFAULT_TOLERANCE_SECS),
+            Err(SignatureError::EmptySecret)
+        );
+        assert_eq!(
+            verify_optional_signature(body, Some(&forged), b"", now, DEFAULT_TOLERANCE_SECS),
+            Err(SignatureError::EmptySecret)
+        );
+    }
+
+    #[test]
+    fn empty_secret_is_rejected_before_header_parsing() {
+        assert_eq!(
+            verify_signature(b"p", "garbage", b"", 0, 300),
+            Err(SignatureError::EmptySecret)
+        );
+        assert_eq!(
+            verify_optional_signature(b"p", None, b"", 0, 300),
+            Err(SignatureError::EmptySecret)
+        );
     }
 }
