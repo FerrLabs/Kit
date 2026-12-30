@@ -1,30 +1,6 @@
 [workspace]
 resolver = "2"
-members = [
-    "crates/api-version",
-    "crates/audit",
-    "crates/auth",
-    "crates/billing",
-    "crates/cache",
-    "crates/crypto",
-    "crates/db",
-    "crates/errors",
-    "crates/github",
-    "crates/http",
-    "crates/id",
-    "crates/license",
-    "crates/mail",
-    "crates/middleware",
-    "crates/oauth",
-    "crates/permissions",
-    "crates/queue",
-    "crates/ratelimit",
-    "crates/telemetry",
-    "crates/testkit",
-    "crates/types",
-    "crates/vault",
-    "crates/webhooks",
-]
+members = ["crates/*"]
 
 [workspace.package]
 edition = "2024"
@@ -100,7 +76,7 @@ ferrlabs-vault = { path = "crates/vault", version = "2.0.2" }
 ferrlabs-http = { path = "crates/http", version = "2.1.2" }
 ferrlabs-id = { path = "crates/id", version = "2.0.0" }
 ferrlabs-ratelimit = { path = "crates/ratelimit", version = "2.1.0" }
-ferrlabs-webhooks = { path = "crates/webhooks", version = "2.1.0" }
+ferrlabs-webhooks = { path = "crates/webhooks", version = "3.0.0" }
 ferrlabs-audit = { path = "crates/audit", version = "2.0.0" }
 ferrlabs-api-version = { path = "crates/api-version", version = "1.0.0" }
 
