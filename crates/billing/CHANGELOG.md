@@ -4,6 +4,12 @@ All notable changes to `ferrlabs-billing` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [5.0.0] - 2026-12-26
+
+### Breaking Changes
+
+- fix(webhooks)!: reject empty hmac secrets and bound the delivery store (#449)
+
 ## [4.0.0] - 2026-11-10
 
 ## [3.0.0] - 2026-10-16
