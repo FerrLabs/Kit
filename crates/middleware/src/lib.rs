@@ -9,6 +9,8 @@
 //! - [`security_headers`] — defence-in-depth response headers, HSTS gated on
 //!   [`security_headers::SecurityHeadersConfig::tls_enabled`]
 //!
+//! - [`demo`] — opt-in guard for public demo deployments, inert unless `DEMO_MODE=true`
+//!
 //! ## Scaffolded
 //!
 //! - [`request_id`] — propagate a UUID per request (TODO)
@@ -23,6 +25,7 @@
 //! `crates/middleware/_unmigrated/`.
 
 pub mod cors;
+pub mod demo;
 pub mod request_id;
 pub mod security_headers;
 
