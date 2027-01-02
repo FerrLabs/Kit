@@ -247,10 +247,20 @@ fn one_way_and_shared_dependencies_are_not_mutual() {
             "src/a.rs",
             "pub struct A; use crate::b::B; use crate::state::State;",
         ),
-        ("src/b.rs", "pub struct B; use crate::A;"),
+        ("src/b.rs", "pub struct B;"),
         ("src/state.rs", "pub struct State; use crate::a::A;"),
     ]);
     assert_eq!(fixture.found(Rule::NoMutualModules), Vec::<String>::new());
+}
+
+#[test]
+fn a_cycle_through_a_pub_use_facade_is_mutual() {
+    let fixture = Fixture::new(&[
+        ("src/lib.rs", "mod a; mod b;\npub use a::A;"),
+        ("src/a.rs", "pub struct A; use crate::b::B;"),
+        ("src/b.rs", "pub struct B; use crate::A;"),
+    ]);
+    assert_eq!(fixture.found(Rule::NoMutualModules), ["a -> b"]);
 }
 
 #[test]

@@ -128,7 +128,9 @@ fn directory_prefix(base: &Path, directory: &Path) -> Result<String, ArchTestErr
 fn is_blocking(diagnostic: &ExtractionDiagnostic) -> bool {
     !matches!(
         diagnostic.kind(),
-        ExtractionDiagnosticKind::UnknownReference | ExtractionDiagnosticKind::AmbiguousReference
+        ExtractionDiagnosticKind::UnknownReference
+            | ExtractionDiagnosticKind::AmbiguousReference
+            | ExtractionDiagnosticKind::UnreachedFile
     )
 }
 

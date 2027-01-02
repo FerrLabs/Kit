@@ -155,9 +155,9 @@ dependencies = [
 
 [[package]]
 name = "archunit"
-version = "1.0.0"
+version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b2f0ddffb1d7b72125a36fb0c3376036abf91670c6a300adb6b71982a3e43c8b"
+checksum = "78e7673c57e57e702b4b1928f268cedc8b2fb6656897ee0e7fa44bd98fb38a58"
 dependencies = [
  "cargo_metadata",
  "proc-macro2",
@@ -3689,7 +3689,7 @@ dependencies = [
  "quinn-udp",
  "rustc-hash",
  "rustls",
- "socket2 0.5.10",
+ "socket2 0.6.5",
  "thiserror 2.0.27",
  "tokio",
  "tracing",
@@ -3728,7 +3728,7 @@ dependencies = [
  "cfg_aliases",
  "libc",
  "once_cell",
- "socket2 0.5.10",
+ "socket2 0.6.5",
  "tracing",
  "windows-sys 0.61.2",
 ]
@@ -4864,7 +4864,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
