@@ -71,6 +71,12 @@ fn missing_module_file_is_an_error() {
 }
 
 #[test]
+fn unreached_file_is_not_an_error() {
+    let fixture = Fixture::new(&[("src/lib.rs", ""), ("src/orphan.rs", "pub struct Orphan;")]);
+    assert!(check(&fixture.arch().without(Rule::RoutesAreTheEdge)).is_ok());
+}
+
+#[test]
 fn new_violations_fail_with_location_and_fix() {
     let fixture = fixture();
     let report = check(&fixture.arch()).expect("check");

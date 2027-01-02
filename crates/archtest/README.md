@@ -55,6 +55,12 @@ is set, and keeps the entries of rules disabled with `.without`. A violation mis
 fails, and so does an entry that no longer matches, so the list only shrinks. Entries carry no line
 number: a second occurrence of an accepted `source -> subject` pair passes.
 
+## Upgrading
+
+Since archunit 1.1 a path through a `pub use` re-export also depends on the file that defines the
+name, so `no-mutual-modules` and other internal-edge rules can report cycles that a facade used to
+hide. Such violations are new to your baseline: fix the cycle or accept it with `ARCHTEST_UPDATE=1`.
+
 ## Limitations
 
 - References inside macro arguments are seen only when the arguments parse as Rust: `println!("{:?}", std::env::var("A"))` is reported, but the input of text macros such as `stringify!` or `quote!` is skipped.
